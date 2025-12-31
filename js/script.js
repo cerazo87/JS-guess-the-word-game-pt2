@@ -1,7 +1,7 @@
 //-The unordered list where the player’s guessed letters will appear. -The button with the text “Guess!” in it.
 //-The text input where the player will guess a letter. -The empty paragraph where the word in progress will appear.
-//-The paragraph where the remaining guesses will display. -The span inside the paragraph where the remaining guesses will display.
-//-The empty paragraph where messages will appear when the player guesses a letter. -The hidden button that will appear prompting the player to play again.
+//-The paragraph where the remaining guesses will display.-The empty paragraph where messages will appear when the player guesses a letter. 
+// -The hidden button that will appear prompting the player to play again.
 //-Create another global variable called word and give it the value of "magnolia". 
 const guessedLettersElement = document.querySelector(".guessed-letters");
 const guessLetterButton = document.querySelector(".guess");
@@ -44,9 +44,9 @@ guessLetterButton.addEventListener("click", function (e) {
 	// Let's make sure that it is a single letter
 	const goodGuess = validateInput(guess);
 
-	//if (goodGuess) {
-		//makeGuess(guess);
-	//}
+	if (goodGuess) {
+	makeGuess(guess);
+	}
 	letterInput.value = "";
 });
 //Create and name a function that accepts the input value as a parameter. This function’s purpose is to validate the player’s input.
@@ -87,5 +87,51 @@ const makeGuess = function (guess) {
 	} else {
 		guessedLetters.push(guess);
 		console.log(guessedLetters);
+
+		showGuessedLetters();
+		updatedWordInProgress(guessedLetters);
+	}
+};
+//Create and name a function to update the page with the letters the player guesses.
+//Empty the innerHTML of the unordered list where the player’s guessed letters will display.
+//Create a new list item for each letter inside your guessedLetters array (i.e., the global variable) and add it to the unordered list.
+//Call the function inside the else statement of the makeGuess function so the letter displays when it hasn’t been guessed before.
+const showGuessedLetters = function () {
+	guessedLettersElement.innerHTML = "";
+	for (const letter of guessedLetters) {
+		const li = document.createElement("li");
+		li.innerText = letter;
+		guessedLettersElement.append(li);
+	}
+};
+//Create and name a function to update the word in progress that accepts the guessedLetters array as a parameter. This function will replace the 
+//circle symbols with the correct letters guessed. Create a variable called wordUpper to change the word variable to uppercase. On the following 
+//line, create a variable to split the word string into an array so that the letter can appear in the guessedLetters array: const wordArray 
+//= wordUpper.split("");. Then, log out wordArray to see what this does! Check if the wordArray contains any letters from the guessedLetters array. 
+//If it does contain any of the letters, update the circle symbol with the correct letter. Hint: You’ll want to create a new array with the updated 
+//characters and then use join() to update the empty paragraph where the word in progress will appear.
+//Call your new shiny new function at the bottom of the else statement inside the makeGuess function and pass it guessedLetters as an argument.
+const updatedWordInProgress = function (guessedLetters) {
+	const wordUpper = word.toUpperCase();
+	const wordArray = wordUpper.split("");
+	const revealWord = [];
+	for (const letter of wordArray) {
+		if (guessedLetters.includes(letter)) {
+			revealWord.push(letter.toUpperCase());
+		} else {
+			revealWord.push("●");
+		}
+	}
+	wordInProgress.innerText = revealWord.join("");
+	checkIfWin();
+};
+//Create and name a function to check if the player successfully guessed the word and won the game. Begin by verifying if their word in progress 
+//matches the word they should guess.If the player has won, add the “win” class to the empty paragraph where messages appear when they guess the 
+//letter. Also, update the paragraph’s contents to: <p class="highlight">You guessed correct the word! Congrats!</p>.
+//At the bottom of the function that updates the word in progress, call this function to check if the player has won.
+const checkIfWin = function () {
+	if (word.toUpperCase() === wordInProgress.innerText) {
+		message.classList.add("win");
+		message.innerHTML = `<p class="highlight">You guessed the correct word! Congrats!</p>`;
 	}
 };
