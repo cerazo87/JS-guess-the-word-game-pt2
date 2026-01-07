@@ -7,11 +7,29 @@ const guessedLettersElement = document.querySelector(".guessed-letters");
 const guessLetterButton = document.querySelector(".guess");
 const letterInput = document.querySelector(".letter");
 const wordInProgress = document.querySelector(".word-in-progress");
-const remainingGuesses = document.querySelector(".remaining");
+const remainingGuessesElement = document.querySelector(".remaining");
+const remainingGuessesSpan = document.querySelector(".remaining span");
 const message = document.querySelector(".message");
 const playAgainButton = document.querySelector(".play-again-hide");
-const word = "magnolia";
+
+let word = "magnolia";
 const guessedLetters = [];
+let remainingGuesses = 8;
+
+
+
+const getWord = async function () {
+	const response = await fetch("https://gist.githubusercontent.com/skillcrush-curriculum/7061f1d4d3d5bfe47efbfbcfe42bf57e/raw/5ffc447694486e7dea686f34a6c085ae371b43fe/words.txt");
+	const words = await response.text();
+	const wordArray = words.split("\n");
+	const randomIndex = Math.floor(Math.random() * wordArray.length);
+	word = wordArray[randomIndex].trim();
+	placeholder(word);
+};
+
+// Fire off the game
+getWord();
+
 //Create and name a function to update the paragraph’s innerText for the “word-in-progress” element with circle symbols (●) to represent each 
 //letter in the word. The function will loop over a string — currently “magnolia” — and push one placeholder for each letter in the word to 
 //an array. The items in the array will be joined together and become the inner text for the word in progress.
@@ -45,7 +63,7 @@ guessLetterButton.addEventListener("click", function (e) {
 	const goodGuess = validateInput(guess);
 
 	if (goodGuess) {
-	makeGuess(guess);
+		makeGuess(guess);
 	}
 	letterInput.value = "";
 });
@@ -88,10 +106,12 @@ const makeGuess = function (guess) {
 		guessedLetters.push(guess);
 		console.log(guessedLetters);
 
+		updateGuessesRemaining(guess);
 		showGuessedLetters();
 		updatedWordInProgress(guessedLetters);
 	}
 };
+
 //Create and name a function to update the page with the letters the player guesses.
 //Empty the innerHTML of the unordered list where the player’s guessed letters will display.
 //Create a new list item for each letter inside your guessedLetters array (i.e., the global variable) and add it to the unordered list.
@@ -129,9 +149,53 @@ const updatedWordInProgress = function (guessedLetters) {
 //matches the word they should guess.If the player has won, add the “win” class to the empty paragraph where messages appear when they guess the 
 //letter. Also, update the paragraph’s contents to: <p class="highlight">You guessed correct the word! Congrats!</p>.
 //At the bottom of the function that updates the word in progress, call this function to check if the player has won.
+
+// Create a global variable called remainingGuesses and set it to a value of 8. The value 8 is the maximum number of guesses the player can make. 
+// You can decrease or increase this value to make the game harder or easier for the player! Hint: The value of the remainingGuesses variable 
+// will change over time.
+
+// Create and name a new function that will accept the guess input as a parameter. In the code, place this function before the function that checks 
+// if the player won. In the function, grab the word and make it uppercase. Because the player’s guess is uppercase, making the word they’re guessing 
+// uppercase will compare letters with the same casing. Find out if the word contains the guess. If it doesn’t include the letter from guess, let 
+// the player know that the word doesn’t contain the letter and subtract 1 from their remainingGuesses. If it does contain a letter, let the player 
+// know the letter is in the word. Still in the function and below the conditional statement, determine if the remainingGuesses is a value of 0. 
+// If they have no guesses remaining, update the message to say the game is over and what the word is. If they have 1 guess, update the span inside 
+// the paragraph where the remaining guesses will display to tell the player they have one guess remaining. If they have more than one guess, update 
+// the same span element to tell them the number of guesses remaining. In the else clause of your makeGuess function, before the call to the function 
+// that will update the word in progress, call your new function to update the remaining guesses and pass it the letter that the player guessed as an argument.
+const updateGuessesRemaining = function (guess) {
+	const upperWord = word.toUpperCase();
+	if (!upperWord.includes(guess)) {
+		message.innerText = `Sorry, the word has no ${guess}.`;
+		remainingGuesses -= 1;
+	} else {
+		message.innerText = `Good guess, The word has the letter ${guess}.`;
+	}
+
+	if (remainingGuesses === 0) {
+		message.innerHTML = `Game Over. The word is <span class="highlight">${word}</span>.`;
+	} else if (remainingGuesses === 1) {
+		remainingGuessesSpan.innerText = `${remainingGuesses} guess`;
+	} else {
+		remainingGuessesSpan.innerText = `${remainingGuesses} guesses`;
+	}
+};
+
 const checkIfWin = function () {
 	if (word.toUpperCase() === wordInProgress.innerText) {
 		message.classList.add("win");
 		message.innerHTML = `<p class="highlight">You guessed the correct word! Congrats!</p>`;
 	}
 };
+
+// Near the top of your file, under the word, guessedLetters, and remainingGuesses global variables, add an async function called getWord() to fetch data from a file at this
+// address: “https://gist.githubusercontent.com/skillcrush-curriculum/7061f1d4d3d5bfe47efbfbcfe42bf57e/raw/5ffc447694486e7dea686f34a6c085ae371b43fe/words.txt”.
+// You know how to grab a random element from an array, now you’ll grab a random word. To select a random word, you’ll need first to transform the data you fetched into an array.
+// Each word is separated by a newline (line break), so this is the delimiter you’ll use to create the array: const wordArray = words.split("\n");. Log out your wordArray to see
+// the data. To grab a random word from the file, create a variable to pull a random index from the wordArray. Hint: You wrote similar code when you pulled a random image in a
+// previous challenge. Still in the function, pull out a random word from the array and remove any extra whitespace around the word using the trim() method. Reassign the value of
+// the existing word global variable to this new random word. This means you should also now declare the global word variable with let instead of const.
+// Call the placeholder function you created previously at the bottom of the function. Pass it in the variable holding your random (and freshly trimmed) word!
+// Call the New Function & Test the Game
+
+// Take placeholder(word) from your code’s global space and place it at the bottom of getWord(). In the location the call to placeholder(word) used to be, call getWord() instead.
