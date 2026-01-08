@@ -10,10 +10,10 @@ const wordInProgress = document.querySelector(".word-in-progress");
 const remainingGuessesElement = document.querySelector(".remaining");
 const remainingGuessesSpan = document.querySelector(".remaining span");
 const message = document.querySelector(".message");
-const playAgainButton = document.querySelector(".play-again-hide");
+const playAgainButton = document.querySelector(".play-again");
 
 let word = "magnolia";
-const guessedLetters = [];
+let guessedLetters = [];
 let remainingGuesses = 8;
 
 
@@ -58,7 +58,7 @@ guessLetterButton.addEventListener("click", function (e) {
 	message.innerText = "";
 
 	const guess = letterInput.value;
-	console.log(guess);
+	//console.log(guess);
 	// Let's make sure that it is a single letter
 	const goodGuess = validateInput(guess);
 
@@ -174,6 +174,7 @@ const updateGuessesRemaining = function (guess) {
 
 	if (remainingGuesses === 0) {
 		message.innerHTML = `Game Over. The word is <span class="highlight">${word}</span>.`;
+		startOver();
 	} else if (remainingGuesses === 1) {
 		remainingGuessesSpan.innerText = `${remainingGuesses} guess`;
 	} else {
@@ -185,6 +186,8 @@ const checkIfWin = function () {
 	if (word.toUpperCase() === wordInProgress.innerText) {
 		message.classList.add("win");
 		message.innerHTML = `<p class="highlight">You guessed the correct word! Congrats!</p>`;
+
+		startOver();
 	}
 };
 
@@ -199,3 +202,40 @@ const checkIfWin = function () {
 // Call the New Function & Test the Game
 
 // Take placeholder(word) from your code’s global space and place it at the bottom of getWord(). In the location the call to placeholder(word) used to be, call getWord() instead.
+//
+//
+//
+//
+//
+//
+// At the bottom of the script.js file, create a function called startOver to hide: the Guess button.the paragraph where the remaining guesses will display.
+// the unordered list where the guessed letters appear. 
+// Use the startOver function to show the button to play again. Call the startOver function when the game is over whether the player wins or loses. Test the game to be 
+// sure the Guess button, the paragraph with remaining guesses, and the guessed letters disappear when the player wins or loses. Also, check that the Play Again button appears 
+// so that players give the game another try. The Play Again button won’t do anything quite yet, but you’ll get to that next!
+const startOver = function () {
+	guessLetterButton.classList.add("hide");
+	playAgainButton.classList.remove("hide");
+	remainingGuessesElement.classList.add("hide");
+	guessedLettersElement.classList.add("hide");
+};
+// Add a click event listener for the Play Again button. Remove the class of “win” applied to the message element. Empty the message text and the unordered list where the guessed 
+// letters appear. Set the remaining guess back to 8 or whichever number of guesses you decided on.  Set your guessedLetter global variable back to an empty array. Populate the 
+// text of the span inside the paragraph where the remaining guesses display with the new amount of guesses. Show the Guess button, the paragraph with remaining guesses, and the 
+// guessed letters once more. Hide the Play Again button. Call the getWord() async function that pulls the new word so the player can play again!
+playAgainButton.addEventListener("click", function () {
+	message.classList.remove("win");
+	guessedLetters = [];
+	remainingGuesses = 8;
+	remainingGuessesSpan.innerText = `${remainingGuesses} guesses`;
+	guessedLettersElement.innerHTML = "";
+	message.innerText = "";
+
+	getWord();
+
+
+	guessLetterButton.classList.remove("hide");
+	playAgainButton.classList.add("hide");
+	remainingGuessesElement.classList.remove("hide");
+	guessedLettersElement.classList.remove("hide");
+});
